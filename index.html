@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Le vote des meilleurs profs - ADVANCEA & CEA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Irish+Grover&family=Karantina:wght@400;700&family=Oswald:wght@600&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/cards.css" />
+  <link rel="stylesheet" href="css/vote.css" />
+  <link rel="stylesheet" href="css/modal.css" />
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- En-tête logos -->
+        <header class="top-bar">
+      <div class="logos-row">
+        <img src="assets/logo-advancea.png" alt="ADVANCEA" class="logo" />
+        <span class="amp">&amp;</span>
+        <img src="assets/logo-cea.png" alt="CEA" class="logo" />
+      </div>
+    </header>
+
+    <!-- ÉCRAN 1 : ACCUEIL -->
+    <section id="ecran-accueil" class="ecran">
+            <div class="hero">
+        <p class="bienvenue">Bienvenue,</p>
+        <h1 class="titre-principal">Boîte aux lettres<br>de fin d'année</h1>
+        <p class="theme-label">Thème : Qui est le/la meilleur(e) prof à votre avis ?</p>
+      </div>
+      <main class="grid-filieres">
+        <button class="card-filiere card-informatique" data-filiere="informatique">
+          <span>Informatique</span>
+        </button>
+        <button class="card-filiere card-tourisme" data-filiere="tourisme">
+          <span>Tourisme</span>
+        </button>
+        <button class="card-filiere card-droit" data-filiere="droit">
+          <span>Droit</span>
+        </button>
+        <button class="card-filiere card-gestion" data-filiere="gestion">
+          <span>Gestion</span>
+        </button>
+      </main>
+
+      <footer class="footer-note">Pour bien finir l'année sans rancune.</footer>
+    </section>
+
+    <!-- ÉCRAN 2 : CHOIX DU PROFESSEUR -->
+    <section id="ecran-profs" class="ecran cache">
+      <div class="badge-filiere" id="badge-filiere-profs">Informatique</div>
+      <h2 class="sous-titre">Choix du Meilleur Prof</h2>
+
+      <div class="profs-layout">
+        <!-- Liste des profs à gauche -->
+        <div id="liste-profs" class="liste-profs"></div>
+
+        <!-- Encadré NB + Sponsors à droite -->
+        <aside class="nb-box">
+          <p class="nb-title">NB:</p>
+          <p class="nb-text">
+            Une seul prof peut être le meilleur prof de l'année alors faite bien votre choix car après avoir cliqué sur
+            <span class="texte-rouge">ENVOYER</span> vous ne pourriez plus rien modifier.
+          </p>
+          <p class="sponsor-title">Sponsort :</p>
+          <div class="sponsor-logos">
+            <img src="assets/logo-advancea.png" alt="ADVANCEA" />
+            <img src="assets/logo-cea.png" alt="CEA" />
+          </div>
+        </aside>
+      </div>
+
+           <div class="nav-row">
+        <button id="btn-retour-profs" class="btn-retour">
+          <span>←</span>
+          <span>Retour</span>
+        </button>
+        <button id="btn-suivant-profs" class="btn-suivant" disabled>
+          <span class="arrow">➔</span>
+          <span>Suivant</span>
+        </button>
+      </div>
+
+      <footer class="footer-note">Pour bien finir l'année sans rancune.</footer>
+    </section>
+
+    <!-- ÉCRAN 3 : MESSAGE / ENVOI -->
+    <section id="ecran-message" class="ecran cache">
+      <div class="badge-filiere" id="badge-filiere-message">Informatique</div>
+
+      <!-- Zone active (avant envoi) -->
+              <div class="prof-selectionne-row">
+          <div class="prof-left">
+            <span class="prof-dot-big" id="dot-prof-selectionne"></span>
+            <h2 id="nom-prof-selectionne" class="nom-prof-selectionne">Mr Etienne</h2>
+          </div>
+          <button id="btn-retour-message" class="btn-retour btn-retour-message">
+            ← Changer de professeur
+          </button>
+        </div>
+
+        <textarea
+          id="textarea-message"
+          class="textarea-message"
+          placeholder="Dites nous pourquoi l'aviez vous choisis......."
+        ></textarea>
+
+        <div class="actions-row">
+          <button id="btn-brouillon" class="btn-action btn-brouillon">
+            <span>Brouillon</span>
+            <span class="btn-icon">📁</span>
+          </button>
+          <button id="btn-envoyer" class="btn-action btn-envoyer">
+            <span>Envoyer</span>
+            <span class="btn-icon">✉️</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Zone verrouillée (après envoi) -->
+      <div id="zone-vote-verrouille" class="zone-verrouille cache">
+        <div class="lock-icon">🔒</div>
+        <p id="texte-verrouille">Votre vote a déjà été envoyé et verrouillé.</p>
+      </div>
+
+      <footer class="footer-note">Pour bien finir l'année sans rancune.</footer>
+    </section>
+
+  </div>
+
+  <!-- MODALE DE CONFIRMATION -->
+  <div id="modal-confirm" class="modal-overlay cache">
+    <div class="modal-box">
+      <h3>Confirmation</h3>
+      <p id="modal-texte">Confirmer l'envoi définitif de votre vote ?</p>
+      <div class="modal-buttons">
+        <button id="btn-modal-annuler" class="btn-modal btn-annuler">Annuler</button>
+        <button id="btn-modal-confirmer" class="btn-modal btn-confirmer">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

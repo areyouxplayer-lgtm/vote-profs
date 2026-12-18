@@ -1,0 +1,1 @@
+node scripts\ajouter_prof.js "Mr Rakoto" "informatique"

@@ -1,0 +1,43 @@
+.grid-filieres {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.card-filiere {
+  height: 125px;
+  border-radius: 10px;
+  color: #ffffff;
+  font-family: "Karantina", cursive;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: transform 0.15s ease, filter 0.15s ease;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.card-filiere:hover {
+  transform: scale(1.02);
+  filter: brightness(1.08);
+}
+
+.card-informatique {
+  background-color: var(--color-info);
+}
+
+.card-tourisme {
+  background-color: var(--color-tourisme);
+}
+
+.card-droit {
+  background-color: var(--color-droit);
+}
+
+.card-gestion {
+  background-color: var(--color-gestion);
+}

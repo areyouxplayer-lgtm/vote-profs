@@ -1,0 +1,77 @@
+.app-container {
+  max-width: 480px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 14px 18px 28px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.top-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.logos-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo {
+  height: 40px;
+  object-fit: contain;
+}
+
+.amp {
+  font-size: 24px;
+  font-weight: 600;
+  color: #bbb;
+}
+
+.ecran {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.bienvenue {
+  text-align: left;
+  font-family: "Irish Grover", cursive;
+  font-size: 20px;
+  font-weight: 400;
+  margin-bottom: 6px;
+}
+
+.titre-principal {
+  font-family: "Irish Grover", cursive;
+  font-size: 28px;
+  line-height: 1.25;
+  font-weight: 400;
+  margin-bottom: 14px;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.7);
+}
+
+.theme-label {
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-light);
+  margin-bottom: 10px;
+}
+
+.footer-note {
+  margin-top: auto;
+  padding-top: 18px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+}
