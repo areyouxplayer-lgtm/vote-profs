@@ -12,37 +12,28 @@ import { renderProfsList, renderMessageStep, showLockedState, getMessageValue, s
 
 async function boot() {
   try {
-    alertStep("main.js", "Démarrage du site...");
-
     initModalView();
 
-    // 1. Session anonyme
     const user = await ensureAnonymousUser();
     setState("user", user);
 
-    // 2. Empreinte navigateur
     const fp = await getFingerprint();
     setState("fingerprint", fp);
 
-    // 3. Heure serveur (pour plus tard / vérification)
     const serverTime = await getServerTime();
     setState("serverTime", serverTime);
 
-    // 4. Vérifier si déjà voté
-       const existing = await getExistingVote(user.id);
+    const existing = await getExistingVote(user.id);
     if (existing.deja_vote) {
       const v = existing.vote || {};
       showScreen("ecran-message");
       showLockedState(v.filiere || "informatique", v.profNom || "Professeur", v.message || "");
-      logInfo("main.js", "Vote déjà envoyé : écran verrouillé.");
       return;
     }
 
-    // 5. Écran d'accueil
+    // Pas encore voté → afficher l'accueil seulement maintenant
     showScreen("ecran-accueil");
     initHomeView(handleFiliereClick);
-
-    alertStep("main.js", "Site prêt : choisissez une filière.");
   } catch (error) {
     alertBlock("main.js (boot)", error, "Vérifie la console (F12) et les étapes précédentes.");
   }
