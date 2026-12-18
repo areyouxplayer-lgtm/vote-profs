@@ -1,4 +1,4 @@
-import { $, escapeHtml } from "../utils/dom.js";
+import { $ } from "../utils/dom.js";
 import { FILIERES } from "../config.js";
 import { alertBlock } from "../utils/logger.js";
 
@@ -71,109 +71,101 @@ export function renderProfsList(profs, filiereId, onSelectProf) {
   }
 }
 
-// Prépare l'écran message (état normal / déverrouillé)
+// État normal : autorise l'écriture
 export function renderMessageStep(filiereId, profNom, draftText = "") {
   try {
     applyFiliereColor(filiereId);
 
-    // S'assurer que tout est visible et actif
+    const zoneVerrou = $("#zone-vote-verrouille");
+    if (zoneVerrou) zoneVerrou.classList.add("cache");
+
+    const zoneVote = $("#zone-vote-active");
+    if (zoneVote) zoneVote.classList.remove("cache");
+
     const nomEl = $("#nom-prof-selectionne");
+    if (nomEl) nomEl.textContent = profNom || "Professeur sélectionné";
+
     const textarea = $("#textarea-message");
+    if (textarea) {
+      textarea.value = draftText || "";
+      textarea.readOnly = false;
+      textarea.disabled = false;
+      textarea.classList.remove("textarea-locked");
+      textarea.style.pointerEvents = "";
+      textarea.style.userSelect = "";
+      textarea.removeAttribute("tabindex");
+    }
+
     const btnRetour = $("#btn-retour-message");
     const btnBrouillon = $("#btn-brouillon");
     const btnEnvoyer = $("#btn-envoyer");
-    const verrouBox = $("#zone-vote-verrouille");
+    const actionsRow = $(".actions-row");
+    const note = $("#verrou-note");
 
-    if (verrouBox) verrouBox.classList.add("cache");
-    if (nomEl) nomEl.textContent = profNom || "Professeur sélectionné";
-    if (textarea) {
-      textarea.value = draftText || "";
-      textarea.disabled = false;
-      textarea.readOnly = false;
-      textarea.style.display = "";
-    }
-    if (btnRetour) btnRetour.style.display = "";
+    if (btnRetour) btnRetour.classList.remove("cache");
     if (btnBrouillon) {
       btnBrouillon.disabled = false;
-      btnBrouillon.style.display = "";
+      btnBrouillon.classList.remove("cache");
     }
     if (btnEnvoyer) {
       btnEnvoyer.disabled = false;
-      btnEnvoyer.style.display = "";
+      btnEnvoyer.classList.remove("cache");
     }
-
-    // Au cas où des éléments créés dynamiquement seraient présents
-    const dynLock = $("#dyn-locked-box");
-    if (dynLock) dynLock.remove();
+    if (actionsRow) actionsRow.classList.remove("cache");
+    if (note) note.classList.add("cache");
   } catch (error) {
     alertBlock("voteView.js (renderMessageStep)", error);
   }
 }
 
-// Verrouille l'écran de manière fiable (même si les wrappers HTML ont été modifiés)
+// État verrouillé : même cadre que la saisie, non modifiable
 export function showLockedState(filiereId, profNom, message = "") {
   try {
     applyFiliereColor(filiereId);
 
-    // 1. Bloquer et masquer la zone d'édition quoi qu'il arrive
+    const zoneVerrou = $("#zone-vote-verrouille");
+    if (zoneVerrou) zoneVerrou.classList.add("cache");
+
+    const zoneVote = $("#zone-vote-active");
+    if (zoneVote) zoneVote.classList.remove("cache");
+
+    const nomEl = $("#nom-prof-selectionne");
+    if (nomEl) nomEl.textContent = profNom || "Professeur";
+
     const textarea = $("#textarea-message");
+    if (textarea) {
+      textarea.value = message || "";
+      textarea.readOnly = true;
+      textarea.disabled = false;
+      textarea.classList.add("textarea-locked");
+      textarea.style.pointerEvents = "none";
+      textarea.style.userSelect = "none";
+      textarea.setAttribute("tabindex", "-1");
+    }
+
     const btnRetour = $("#btn-retour-message");
     const btnBrouillon = $("#btn-brouillon");
     const btnEnvoyer = $("#btn-envoyer");
-    const nomEl = $("#nom-prof-selectionne");
-    const zoneVote = $("#zone-vote-active");
+    const actionsRow = $(".actions-row");
 
-    if (zoneVote) zoneVote.classList.add("cache");
+    if (btnRetour) btnRetour.classList.add("cache");
+    if (actionsRow) actionsRow.classList.add("cache");
+    if (btnBrouillon) btnBrouillon.classList.add("cache");
+    if (btnEnvoyer) btnEnvoyer.classList.add("cache");
 
-    if (textarea) {
-      textarea.disabled = true;
-      textarea.readOnly = true;
-      textarea.style.pointerEvents = "none";
-      textarea.style.display = "none";
+    // Déclaration unique de "note" + insertion juste après le cadre textarea
+    let note = $("#verrou-note");
+    if (!note) {
+      note = document.createElement("p");
+      note.id = "verrou-note";
+      note.className = "verrou-note";
+      note.textContent = "🔒 Vote envoyé et verrouillé — Ce message n'est plus modifiable.";
     }
-    if (btnRetour) {
-      btnRetour.disabled = true;
-      btnRetour.style.display = "none";
-    }
-    if (btnBrouillon) {
-      btnBrouillon.disabled = true;
-      btnBrouillon.style.display = "none";
-    }
-    if (btnEnvoyer) {
-      btnEnvoyer.disabled = true;
-      btnEnvoyer.style.display = "none";
-    }
-    if (nomEl) nomEl.textContent = profNom || "Professeur";
 
-    // 2. Afficher le bloc verrouillé (existant ou créé dynamiquement)
-    const zoneVerrou = $("#zone-vote-verrouille");
-    if (zoneVerrou) {
-      zoneVerrou.classList.remove("cache");
-      const elProf = $("#verrou-prof");
-      const elMsg = $("#verrou-message");
-      if (elProf) elProf.textContent = profNom || "Professeur";
-      if (elMsg) elMsg.textContent = message || "(Aucun message)";
-    } else {
-      // Fallback : créer le bloc directement dans #ecran-message
-      const ecran = $("#ecran-message");
-      if (ecran && !$("#dyn-locked-box")) {
-        const box = document.createElement("div");
-        box.id = "dyn-locked-box";
-        box.className = "zone-verrouille";
-        box.innerHTML = `
-          <div class="lock-icon">🔒</div>
-          <h3 class="titre-verrouille">Vote envoyé et verrouillé</h3>
-          <div class="verrou-bloc">
-            <p class="verrou-label">Professeur choisi :</p>
-            <p class="verrou-prof">${escapeHtml(profNom || "Professeur")}</p>
-            <p class="verrou-label">Votre message :</p>
-            <div class="verrou-message">${escapeHtml(message || "(Aucun message)")}</div>
-          </div>
-          <p class="verrou-note">Ce message n'est plus modifiable.</p>
-        `;
-        ecran.appendChild(box);
-      }
+    if (textarea && textarea.parentNode) {
+      textarea.insertAdjacentElement("afterend", note);
     }
+    note.classList.remove("cache");
   } catch (error) {
     alertBlock("voteView.js (showLockedState)", error);
   }

@@ -305,3 +305,59 @@
   color: #e53935;
   font-weight: 600;
 }
+.textarea-locked {
+  border-color: #666666;
+  color: #ffffff;
+  background-color: #1a1a1a;
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
+  caret-color: transparent;
+}
+
+.verrou-note {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e53935;
+}
+
+#zone-vote-verrouille {
+  display: none !important;
+}
+/* Écran message : pas de grands vides, tout reste groupé en haut */
+#ecran-message {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+#zone-vote-active {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+}
+
+/* Cadre de message un peu plus compact pour tenir sur une seule page */
+.textarea-message {
+  min-height: 170px;
+  height: 210px;
+  max-height: 40vh;
+}
+
+/* Message de verrouillage collé juste sous le cadre */
+.verrou-note {
+  margin-top: 10px !important;
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e53935;
+}
+
+/* En mode verrouillé, le pied de page reste juste en dessous sans pousser */
+#ecran-message .footer-note {
+  margin-top: 10px;
+  padding-top: 6px;
+  font-size: 13px;
+}
