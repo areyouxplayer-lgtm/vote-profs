@@ -4,7 +4,6 @@ import { alertBlock } from "../utils/logger.js";
 
 let onSelectProfCallback = null;
 
-// Applique la couleur de la filière sur les badges et le bouton Suivant
 function applyFiliereColor(filiereId) {
   const filiere = FILIERES.find(f => f.id === filiereId);
   const color = filiere?.color || "#3b3bf6";
@@ -26,7 +25,6 @@ function applyFiliereColor(filiereId) {
   }
 }
 
-// Affiche la liste des profs (étape 2)
 export function renderProfsList(profs, filiereId, onSelectProf) {
   try {
     applyFiliereColor(filiereId);
@@ -69,49 +67,113 @@ export function renderProfsList(profs, filiereId, onSelectProf) {
       container.appendChild(label);
     });
   } catch (error) {
-    alertBlock("voteView.js (renderProfsList)", error, "Vérifie #liste-profs et #btn-suivant-profs dans index.html.");
+    alertBlock("voteView.js (renderProfsList)", error);
   }
 }
 
-// Prépare l'écran message (étape 3)
+// Prépare l'écran message (état normal / déverrouillé)
 export function renderMessageStep(filiereId, profNom, draftText = "") {
   try {
     applyFiliereColor(filiereId);
+
+    // S'assurer que tout est visible et actif
     const nomEl = $("#nom-prof-selectionne");
     const textarea = $("#textarea-message");
-    const zoneVote = $("#zone-vote-active");
-    const zoneVerrou = $("#zone-vote-verrouille");
+    const btnRetour = $("#btn-retour-message");
+    const btnBrouillon = $("#btn-brouillon");
+    const btnEnvoyer = $("#btn-envoyer");
+    const verrouBox = $("#zone-vote-verrouille");
 
-    if (!nomEl || !textarea) {
-      throw new Error("Éléments de l'écran message introuvables");
+    if (verrouBox) verrouBox.classList.add("cache");
+    if (nomEl) nomEl.textContent = profNom || "Professeur sélectionné";
+    if (textarea) {
+      textarea.value = draftText || "";
+      textarea.disabled = false;
+      textarea.readOnly = false;
+      textarea.style.display = "";
+    }
+    if (btnRetour) btnRetour.style.display = "";
+    if (btnBrouillon) {
+      btnBrouillon.disabled = false;
+      btnBrouillon.style.display = "";
+    }
+    if (btnEnvoyer) {
+      btnEnvoyer.disabled = false;
+      btnEnvoyer.style.display = "";
     }
 
-    if (zoneVote) zoneVote.classList.remove("cache");
-    if (zoneVerrou) zoneVerrou.classList.add("cache");
-
-    nomEl.textContent = profNom || "Professeur sélectionné";
-    textarea.value = draftText || "";
-    textarea.disabled = false;
+    // Au cas où des éléments créés dynamiquement seraient présents
+    const dynLock = $("#dyn-locked-box");
+    if (dynLock) dynLock.remove();
   } catch (error) {
     alertBlock("voteView.js (renderMessageStep)", error);
   }
 }
 
-// Affiche l'état verrouillé si l'utilisateur a déjà envoyé son vote
+// Verrouille l'écran de manière fiable (même si les wrappers HTML ont été modifiés)
 export function showLockedState(filiereId, profNom, message = "") {
   try {
     applyFiliereColor(filiereId);
 
+    // 1. Bloquer et masquer la zone d'édition quoi qu'il arrive
+    const textarea = $("#textarea-message");
+    const btnRetour = $("#btn-retour-message");
+    const btnBrouillon = $("#btn-brouillon");
+    const btnEnvoyer = $("#btn-envoyer");
+    const nomEl = $("#nom-prof-selectionne");
     const zoneVote = $("#zone-vote-active");
-    const zoneVerrou = $("#zone-vote-verrouille");
-    const elProf = $("#verrou-prof");
-    const elMsg = $("#verrou-message");
 
     if (zoneVote) zoneVote.classList.add("cache");
-    if (zoneVerrou) zoneVerrou.classList.remove("cache");
 
-    if (elProf) elProf.textContent = profNom || "Professeur";
-    if (elMsg) elMsg.textContent = message || "(Aucun message)";
+    if (textarea) {
+      textarea.disabled = true;
+      textarea.readOnly = true;
+      textarea.style.pointerEvents = "none";
+      textarea.style.display = "none";
+    }
+    if (btnRetour) {
+      btnRetour.disabled = true;
+      btnRetour.style.display = "none";
+    }
+    if (btnBrouillon) {
+      btnBrouillon.disabled = true;
+      btnBrouillon.style.display = "none";
+    }
+    if (btnEnvoyer) {
+      btnEnvoyer.disabled = true;
+      btnEnvoyer.style.display = "none";
+    }
+    if (nomEl) nomEl.textContent = profNom || "Professeur";
+
+    // 2. Afficher le bloc verrouillé (existant ou créé dynamiquement)
+    const zoneVerrou = $("#zone-vote-verrouille");
+    if (zoneVerrou) {
+      zoneVerrou.classList.remove("cache");
+      const elProf = $("#verrou-prof");
+      const elMsg = $("#verrou-message");
+      if (elProf) elProf.textContent = profNom || "Professeur";
+      if (elMsg) elMsg.textContent = message || "(Aucun message)";
+    } else {
+      // Fallback : créer le bloc directement dans #ecran-message
+      const ecran = $("#ecran-message");
+      if (ecran && !$("#dyn-locked-box")) {
+        const box = document.createElement("div");
+        box.id = "dyn-locked-box";
+        box.className = "zone-verrouille";
+        box.innerHTML = `
+          <div class="lock-icon">🔒</div>
+          <h3 class="titre-verrouille">Vote envoyé et verrouillé</h3>
+          <div class="verrou-bloc">
+            <p class="verrou-label">Professeur choisi :</p>
+            <p class="verrou-prof">${escapeHtml(profNom || "Professeur")}</p>
+            <p class="verrou-label">Votre message :</p>
+            <div class="verrou-message">${escapeHtml(message || "(Aucun message)")}</div>
+          </div>
+          <p class="verrou-note">Ce message n'est plus modifiable.</p>
+        `;
+        ecran.appendChild(box);
+      }
+    }
   } catch (error) {
     alertBlock("voteView.js (showLockedState)", error);
   }
