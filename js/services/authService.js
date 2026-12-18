@@ -30,23 +30,42 @@ export async function ensureAnonymousUser() {
 }
 
 // Vérifie si cet utilisateur (ou cet appareil) a déjà envoyé son vote
-export async function getExistingVote(userId, fingerprint) {
+export async function getExistingVote(userId) {
   try {
-    if (localStorage.getItem(STORAGE_KEYS.VOTE_ENVOYE)) {
-      return { deja_vote: true, source: "local" };
-    }
-
+    // 1. Chercher dans Supabase avec le nom du prof associé
     const { data, error } = await supabase
       .from("votes")
-      .select("id, prof_id, filiere, message, created_at, image_url")
+      .select("id, prof_id, filiere, message, created_at, image_url, profs(nom)")
       .eq("user_id", userId)
       .maybeSingle();
 
     if (error) throw error;
 
     if (data) {
-      localStorage.setItem(STORAGE_KEYS.VOTE_ENVOYE, "1");
-      return { deja_vote: true, vote: data, source: "serveur" };
+      const voteObj = {
+        filiere: data.filiere,
+        profId: data.prof_id,
+        profNom: data.profs?.nom || "Professeur",
+        message: data.message || "",
+        imageUrl: data.image_url || "",
+        createdAt: data.created_at
+      };
+      localStorage.setItem(STORAGE_KEYS.VOTE_ENVOYE, JSON.stringify(voteObj));
+      return { deja_vote: true, vote: voteObj };
+    }
+
+    // 2. Sinon vérifier le cache local (au cas où)
+    const rawLocal = localStorage.getItem(STORAGE_KEYS.VOTE_ENVOYE);
+    if (rawLocal) {
+      let parsed = null;
+      try {
+        parsed = rawLocal === "1" ? null : JSON.parse(rawLocal);
+      } catch {
+        parsed = null;
+      }
+      if (parsed && parsed.profNom) {
+        return { deja_vote: true, vote: parsed };
+      }
     }
 
     return { deja_vote: false };
@@ -54,7 +73,7 @@ export async function getExistingVote(userId, fingerprint) {
     alertBlock(
       "authService.js (getExistingVote)",
       error,
-      "Vérifie la table votes et les policies RLS (SELECT autorisé pour auth.uid() = user_id)."
+      "Vérifie la table votes et la relation prof_id -> profs."
     );
     throw error;
   }

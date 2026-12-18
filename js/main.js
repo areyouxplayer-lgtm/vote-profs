@@ -29,13 +29,12 @@ async function boot() {
     setState("serverTime", serverTime);
 
     // 4. Vérifier si déjà voté
-    const existing = await getExistingVote(user.id, fp);
+       const existing = await getExistingVote(user.id);
     if (existing.deja_vote) {
-      const filiereId = existing.vote?.filiere || "informatique";
-      const profNom = "votre professeur";
+      const v = existing.vote || {};
       showScreen("ecran-message");
-      showLockedState(filiereId, profNom);
-      alertStep("main.js", "Un vote existe déjà pour cet appareil : accès verrouillé.");
+      showLockedState(v.filiere || "informatique", v.profNom || "Professeur", v.message || "");
+      logInfo("main.js", "Vote déjà envoyé : écran verrouillé.");
       return;
     }
 
@@ -147,18 +146,19 @@ async function handleFinalSubmit() {
     // 2. Upload image dans Storage
     const imageUrl = await uploadVoteImage(blob, now, state.filiere, prof.nom);
 
-    // 3. Enregistrer le vote en base
+        // 3. Enregistrer le vote en base
     await submitVote({
       userId: state.user.id,
       fingerprint: state.fingerprint,
       filiere: state.filiere,
       profId: prof.id,
+      profNom: prof.nom,
       message,
       imageUrl
     });
 
-    // 4. Verrouiller l'écran
-    showLockedState(state.filiere, prof.nom);
+    // 4. Verrouiller l'écran avec le message affiché (non cliquable)
+    showLockedState(state.filiere, prof.nom, message);
   } catch (error) {
     setSendButtonsDisabled(false);
     alertBlock(

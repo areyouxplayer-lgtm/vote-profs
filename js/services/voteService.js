@@ -52,7 +52,7 @@ export function clearDraft() {
 }
 
 // Envoie définitivement le vote dans Supabase
-export async function submitVote({ userId, fingerprint, filiere, profId, message, imageUrl }) {
+export async function submitVote({ userId, fingerprint, filiere, profId, profNom, message, imageUrl }) {
   try {
     const { data, error } = await supabase
       .from("votes")
@@ -69,7 +69,19 @@ export async function submitVote({ userId, fingerprint, filiere, profId, message
 
     if (error) throw error;
 
-    localStorage.setItem(STORAGE_KEYS.VOTE_ENVOYE, "1");
+    // On garde tout en local pour réafficher le bon prof + message au rechargement
+    localStorage.setItem(
+      STORAGE_KEYS.VOTE_ENVOYE,
+      JSON.stringify({
+        filiere,
+        profId,
+        profNom,
+        message,
+        imageUrl,
+        createdAt: data?.created_at || new Date().toISOString()
+      })
+    );
+
     clearDraft();
     alertStep("voteService.js", "Vote envoyé et verrouillé avec succès !");
     return data;

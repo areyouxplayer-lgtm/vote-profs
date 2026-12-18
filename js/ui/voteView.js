@@ -98,20 +98,20 @@ export function renderMessageStep(filiereId, profNom, draftText = "") {
 }
 
 // Affiche l'état verrouillé si l'utilisateur a déjà envoyé son vote
-export function showLockedState(filiereId, profNom) {
+export function showLockedState(filiereId, profNom, message = "") {
   try {
     applyFiliereColor(filiereId);
+
     const zoneVote = $("#zone-vote-active");
     const zoneVerrou = $("#zone-vote-verrouille");
-    const texteVerrou = $("#texte-verrouille");
+    const elProf = $("#verrou-prof");
+    const elMsg = $("#verrou-message");
 
     if (zoneVote) zoneVote.classList.add("cache");
-    if (zoneVerrou) {
-      zoneVerrou.classList.remove("cache");
-      if (texteVerrou) {
-        texteVerrou.innerHTML = `Votre vote pour <strong>${escapeHtml(profNom || "votre professeur")}</strong> a déjà été envoyé et est définitivement verrouillé.`;
-      }
-    }
+    if (zoneVerrou) zoneVerrou.classList.remove("cache");
+
+    if (elProf) elProf.textContent = profNom || "Professeur";
+    if (elMsg) elMsg.textContent = message || "(Aucun message)";
   } catch (error) {
     alertBlock("voteView.js (showLockedState)", error);
   }

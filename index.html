@@ -122,15 +122,21 @@
       </div>
 
       <!-- Zone verrouillée (après envoi) -->
+           <!-- Zone verrouillée (après envoi) -->
       <div id="zone-vote-verrouille" class="zone-verrouille cache">
         <div class="lock-icon">🔒</div>
-        <p id="texte-verrouille">Votre vote a déjà été envoyé et verrouillé.</p>
+        <h3 class="titre-verrouille">Vote envoyé et verrouillé</h3>
+
+        <div class="verrou-bloc">
+          <p class="verrou-label">Professeur choisi :</p>
+          <p id="verrou-prof" class="verrou-prof">—</p>
+
+          <p class="verrou-label">Votre message :</p>
+          <div id="verrou-message" class="verrou-message"></div>
+        </div>
+
+        <p class="verrou-note">Ce message n'est plus modifiable.</p>
       </div>
-
-      <footer class="footer-note">Pour bien finir l'année sans rancune.</footer>
-    </section>
-
-  </div>
 
   <!-- MODALE DE CONFIRMATION -->
   <div id="modal-confirm" class="modal-overlay cache">
